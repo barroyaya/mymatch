@@ -1,0 +1,25 @@
+{% extends 'profiles/base.html' %}
+
+{% block title %}Erreur{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-danger text-white">
+        <h2 class="mb-0">Erreur lors du Scraping</h2>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <h4 class="alert-heading">Une erreur s'est produite :</h4>
+            <p>{{ error }}</p>
+            <hr>
+            <p class="mb-0">Veuillez vérifier l'URL et réessayer.</p>
+        </div>
+        
+        <div class="mt-3">
+            <a href="{% url 'profile_scraper' %}" class="btn btn-primary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

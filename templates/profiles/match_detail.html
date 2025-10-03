@@ -1,0 +1,2174 @@
+{% extends "profiles/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --primary: #7F3F98;
+    --secondary: #A259FF;
+    --accent: #FF8800;
+    --dark: #4F1481;
+    --light: #F8F1FF;
+    --pink: #F48FB1;
+    --purple: #AB47BC;
+    --orange: #FFA726;
+    --red: #EF5350;
+    --grey: #757575;
+    --violet: #CE93D8;
+    --rose: #EC407A;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f9f6ff;
+  }
+
+  .card {
+    border: none;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    box-shadow: 0 10px 30px -5px rgba(79, 20, 129, 0.1);
+    background: white;
+    position: relative;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px -5px rgba(79, 20, 129, 0.2);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+    background-size: 200% 200%;
+    animation: gradientBG 3s ease infinite;
+  }
+
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Avatar stack container */
+  .avatar-stack {
+    position: relative;
+    width: 140px; /* assez large pour 2 avatars */
+    height: 80px;
+    margin-right: 1.5rem;
+  }
+
+  .avatar-main {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+  }
+
+  .avatar-secondary {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    position: absolute;
+    top: 0;
+    left: 60px; /* chevauchement horizontal */
+    z-index: 1;
+    transition: all 0.3s ease;
+  }
+
+  .avatar-stack:hover .avatar-main {
+    transform: translateX(-5px) scale(1.05);
+  }
+
+  .avatar-stack:hover .avatar-secondary {
+    transform: translateX(5px) scale(1.05);
+  }
+
+  /* Score badge centered between avatars */
+  .score-badge {
+    position: absolute;
+    bottom: -15px; /* légèrement en dessous */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--secondary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    box-shadow: 0 5px 15px rgba(162, 89, 255, 0.5);
+    border: 3px solid white;
+    z-index: 3;
+    animation: pulse 2s infinite;
+    transition: transform 0.3s ease;
+  }
+
+  .avatar-stack:hover .score-badge {
+    transform: translateX(-50%) scale(1.1);
+  }
+
+  @keyframes pulse {
+    0% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(162, 89, 255, 0.7); }
+    70% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 0 10px rgba(162, 89, 255, 0); }
+    100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(162, 89, 255, 0); }
+  }
+
+  /* Bubble container and groups */
+  .bubble-container {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .bubbles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    perspective: 1000px;
+  }
+
+  .bubble-group {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotateY(0); }
+    50% { transform: translateY(-15px) rotateY(10deg); }
+  }
+
+  .bubble-group:nth-child(2) { animation-delay: 0.5s; }
+  .bubble-group:nth-child(3) { animation-delay: 1s; }
+  .bubble-group:nth-child(4) { animation-delay: 1.5s; }
+  .bubble-group:nth-child(5) { animation-delay: 2s; }
+
+  .bubble-group svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 140px;
+    height: 140px;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+  }
+
+  .bubble-group text {
+    font-size: 12px;
+    fill: white;
+    font-weight: bold;
+  }
+
+  .sub-bubble {
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: white;
+    font-size: 11px;
+    padding: 5px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: absolute;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .sub-bubble:hover {
+    transform: scale(1.1) translateZ(10px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+
+  .sub-bubble.small { 
+    width: 50px; 
+    height: 50px; 
+  }
+
+  .sub-bubble.medium { 
+    width: 70px; 
+    height: 70px; 
+  }
+
+  /* Bubble color gradients */
+  .pink    { background: linear-gradient(135deg, #F48FB1, #EC407A); }
+  .purple  { background: linear-gradient(135deg, #AB47BC, #7B1FA2); }
+  .orange  { background: linear-gradient(135deg, #FFA726, #FB8C00); }
+  .red     { background: linear-gradient(135deg, #EF5350, #E53935); }
+  .grey    { background: linear-gradient(135deg, #757575, #424242); }
+  .violet  { background: linear-gradient(135deg, #CE93D8, #AB47BC); }
+  .rose    { background: linear-gradient(135deg, #EC407A, #C2185B); }
+
+  /* Buttons */
+  .btn-primary-custom {
+    background: var(--secondary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(162, 89, 255, 0.3);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-primary-custom:hover {
+    background: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(162, 89, 255, 0.4);
+    color: white;
+  }
+
+  .btn-outline-custom {
+    border: 2px solid var(--secondary);
+    color: var(--secondary);
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-outline-custom:hover {
+    background: var(--secondary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(162, 89, 255, 0.2);
+  }
+
+  /* Section headers */
+  .section-header {
+    position: relative;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .section-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 3px;
+  }
+
+  /* Tooltip for bubbles */
+  .tooltip-inner {
+    background: var(--dark);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .bubbles {
+      gap: 15px;
+    }
+
+    .bubble-group {
+      width: 100px;
+      height: 100px;
+    }
+
+    .bubble-group svg {
+      width: 100px;
+      height: 100px;
+    }
+
+    .avatar-stack {
+      width: 80px;
+      height: 80px;
+      margin-right: 1rem;
+    }
+
+    .avatar-main {
+      width: 60px;
+      height: 60px;
+    }
+
+    .avatar-secondary {
+      width: 50px;
+      height: 50px;
+      top: 15px;
+      left: 25px;
+    }
+
+    .score-badge {
+      width: 40px;
+      height: 40px;
+      font-size: 0.8rem;
+    }
+  }
+
+  /* Animated background shapes */
+  .bg-shapes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.05;
+    filter: blur(60px);
+  }
+
+  .shape-1 {
+    width: 300px;
+    height: 300px;
+    background: var(--secondary);
+    top: -100px;
+    left: -100px;
+    animation: float-shape 15s ease-in-out infinite;
+  }
+
+  .shape-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--primary);
+    bottom: -150px;
+    right: -100px;
+    animation: float-shape 18s ease-in-out infinite reverse;
+  }
+
+  @keyframes float-shape {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(50px, 50px); }
+    50% { transform: translate(0, 100px); }
+    75% { transform: translate(-50px, 50px); }
+  }
+
+  /* Profile avatar */
+  .profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+
+  .profile-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+
+  /* Social links */
+  .social-links {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .social-link {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(123, 44, 191, 0.1);
+    color: var(--primary);
+    transition: all 0.3s ease;
+  }
+
+  .social-link:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-3px);
+  }
+
+  /* Skill badges */
+  .skill-badge {
+    background: rgba(123, 44, 191, 0.1);
+    color: var(--dark);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+  }
+
+  .skill-badge:hover {
+    background: var(--primary);
+    color: white;
+  }
+</style>
+
+
+<!-- Animated background shapes -->
+<div class="bg-shapes">
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+</div>
+
+<div class="container py-5">
+  <!-- Strategic Collaboration (avatars + score) - Improved version -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body p-4 d-flex flex-column flex-md-row align-items-center">
+          <!-- Improved avatar stack -->
+          <div class="avatar-stack d-flex align-items-center mb-3 mb-md-0">
+            {% if seeker_avatar_url %}
+              <img src="{{ seeker_avatar_url }}" alt="Your avatar" class="avatar-main">
+            {% else %}
+              <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}&background=random" 
+                   class="avatar-main">
+            {% endif %}
+            {% if matched_avatar_url %}
+              <img src="{{ matched_avatar_url }}" alt="Matched avatar" class="avatar-secondary">
+            {% else %}
+              <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}&background=random" 
+                   class="avatar-secondary">
+            {% endif %}
+            <div class="score-badge">
+              {{ match.score|floatformat:0 }}%
+            </div>
+          </div>
+
+          <!-- Title and summary -->
+          <div class="flex-grow-1 px-0 px-md-4 text-center text-md-start">
+            <h4 class="mb-2" style="color:var(--dark);font-weight:700;">Strategic Collaboration</h4>
+            <p class="mb-3 text-muted">
+              {{ match.summary_text|default:"These profiles demonstrate strong synergy and complementary experience." }}
+            </p>
+            <div class="d-flex justify-content-center justify-content-md-start gap-2">
+              <span class="badge bg-primary bg-opacity-10 text-primary">High Compatibility</span>
+              <span class="badge bg-secondary bg-opacity-10 text-secondary">Recommended</span>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="mt-3 mt-md-0 d-flex flex-column flex-sm-row gap-2">
+            <button class="btn btn-primary-custom">
+              <i class="fas fa-envelope me-2"></i>Message
+            </button>
+            <button class="btn btn-outline-custom">
+              <i class="fas fa-calendar-plus me-2"></i>Meet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="row g-4">
+    <!-- Left column -->
+    <div class="col-lg-6">
+      <!-- Profile & About -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="section-header">Profile Overview</h5>
+          <div class="row align-items-center">
+            <div class="col-md-5 text-center">
+              {% if matched_avatar_url %}
+                <img src="{{ matched_avatar_url }}" class="profile-avatar mb-3"
+                     alt="Photo de {{ match.profile.name }}">
+              {% else %}
+                <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}&background=random" 
+                     class="profile-avatar mb-3"
+                     alt="Photo de {{ match.profile.name }}">
+              {% endif %}
+
+              <h5 class="mb-1">{{ match.profile.name }}</h5>
+              <p class="small text-muted">{{ match.profile.headline|default:"" }}</p>
+
+              <div class="d-flex justify-content-center gap-2 mt-2">
+                <a href="{{ match.profile.profile_url }}" target="_blank" class="btn btn-sm btn-primary-custom">
+                  <i class="fas fa-external-link-alt me-1"></i> View Profile
+                </a>
+                <button class="btn btn-sm btn-outline-custom">
+                  <i class="fas fa-share-alt me-1"></i> Share
+                </button>
+              </div>
+
+              <!-- Social links -->
+              <div class="social-links mt-3">
+                <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fas fa-globe"></i></a>
+              </div>
+            </div>
+            <div class="col-md-7 mt-4 mt-md-0">
+              <h6 class="text-muted fw-bold mb-3">About:</h6>
+              <p class="mb-3" style="line-height:1.6;">{{ match.profile.about|default:"No information provided." }}</p>
+
+              <!-- Skills/Tags -->
+              <div class="mb-3">
+                <h6 class="text-muted fw-bold mb-2">Key Skills:</h6>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="skill-badge">Leadership</span>
+                  <span class="skill-badge">Strategy</span>
+                  <span class="skill-badge">Innovation</span>
+                  <span class="skill-badge">Collaboration</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary-custom btn-sm">
+                  <i class="fas fa-envelope me-1"></i> Message
+                </button>
+                <button class="btn btn-outline-custom btn-sm">
+                  <i class="fas fa-bell me-1"></i> Follow
+                </button>
+                <button class="btn btn-outline-custom btn-sm">
+                  <i class="fas fa-ellipsis-h"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alignment Chart -->
+      <div class="card">
+        <div class="card-body">
+          <h5 class="section-header">Alignment Score – {{ user.get_full_name }} & {{ match.profile.name }}</h5>
+          <div class="position-relative">
+            <img src="{{ bar_chart_url }}" alt="Alignment Chart" class="img-fluid rounded-3" style="border:1px solid #eee;">
+            <div class="position-absolute top-0 end-0 mt-2 me-2">
+              <button class="btn btn-sm btn-outline-custom">
+                <i class="fas fa-download me-1"></i> Export
+              </button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="d-flex justify-content-center gap-4 mt-3">
+            <div class="d-flex align-items-center">
+              <div class="me-2" style="width:12px;height:12px;background:var(--primary);border-radius:2px;"></div>
+              <small class="text-muted">{{ user.get_full_name }}</small>
+            </div>
+            <div class="d-flex align-items-center">
+              <div class="me-2" style="width:12px;height:12px;background:var(--secondary);border-radius:2px;"></div>
+              <small class="text-muted">{{ match.profile.name }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: bubbles -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="section-header">Synergy by Domain</h5>
+          <div class="bubble-container">
+            <div class="bubbles">
+              {% for grp in bubble_groups %}
+                <div class="bubble-group {{ grp.cls }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ grp.group }} - Synergy Score: {{ grp.score }}%">
+                  <svg viewBox="0 0 140 140">
+                    <defs>
+                      <path id="curve-{{ forloop.counter }}" d="M 20,70 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"></path>
+                    </defs>
+                    <text>
+                      <textPath xlink:href="#curve-{{ forloop.counter }}" startOffset="40%">
+                        ● {{ grp.group }}
+                      </textPath>
+                    </text>
+                  </svg>
+                  {% if grp.subs %}
+                    {% for sub in grp.subs %}
+                      <div class="sub-bubble small" style="left:{{ sub.left }}px; top:{{ sub.top }}px;" 
+                           data-bs-toggle="tooltip" data-bs-placement="top" title="{{ sub.label }} - Score: {{ sub.score }}%">
+                        {{ sub.label }}
+                      </div>
+                    {% endfor %}
+                  {% else %}
+                    <div class="sub-bubble medium" data-bs-toggle="tooltip" data-bs-placement="top" title="Score: {{ grp.score }}%">
+                      {{ grp.main }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="text-muted fw-bold mb-2">Synergy Legend:</h6>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="d-flex align-items-center">
+                <div class="me-2" style="width:12px;height:12px;background:var(--pink);border-radius:50%;"></div>
+                <small class="text-muted">Skills Match</small>
+              </div>
+              <div class="d-flex align-items-center">
+                <div class="me-2" style="width:12px;height:12px;background:var(--purple);border-radius:50%;"></div>
+                <small class="text-muted">Experience</small>
+              </div>
+              <div class="d-flex align-items-center">
+                <div class="me-2" style="width:12px;height:12px;background:var(--orange);border-radius:50%;"></div>
+                <small class="text-muted">Goals</small>
+              </div>
+              <div class="d-flex align-items-center">
+                <div class="me-2" style="width:12px;height:12px;background:var(--red);border-radius:50%;"></div>
+                <small class="text-muted">Values</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for animations and interactivity -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+  // Initialize tooltips
+  document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Add hover effect to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transform = 'translateY(-5px)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // Bubble click animation
+    const bubbles = document.querySelectorAll('.bubble-group, .sub-bubble');
+    bubbles.forEach(bubble => {
+      bubble.addEventListener('click', function() {
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          this.style.transform = '';
+        }, 300);
+      });
+    });
+  });
+</script>
+{% endblock %}
+
+{#{% extends "profiles/base.html" %}#}
+{#{% load static %}#}
+{##}
+{#{% block content %}#}
+{#<style>#}
+{#  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');#}
+{##}
+{#  :root {#}
+{#    --primary: #7F3F98;#}
+{#    --secondary: #A259FF;#}
+{#    --accent: #FF8800;#}
+{#    --dark: #4F1481;#}
+{#    --light: #F8F1FF;#}
+{#    --pink: #F48FB1;#}
+{#    --purple: #AB47BC;#}
+{#    --orange: #FFA726;#}
+{#    --red: #EF5350;#}
+{#    --grey: #757575;#}
+{#    --violet: #CE93D8;#}
+{#    --rose: #EC407A;#}
+{#  }#}
+{##}
+{#  body {#}
+{#    font-family: 'Poppins', sans-serif;#}
+{#    background-color: #f9f6ff;#}
+{#  }#}
+{##}
+{#  .card {#}
+{#    border: none;#}
+{#    border-radius: 1.5rem;#}
+{#    overflow: hidden;#}
+{#    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);#}
+{#    box-shadow: 0 10px 30px -5px rgba(79, 20, 129, 0.1);#}
+{#    background: white;#}
+{#    position: relative;#}
+{#  }#}
+{##}
+{#  .card:hover {#}
+{#    transform: translateY(-5px);#}
+{#    box-shadow: 0 15px 40px -5px rgba(79, 20, 129, 0.2);#}
+{#  }#}
+{##}
+{#  .card::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 100%;#}
+{#    height: 5px;#}
+{#    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));#}
+{#    background-size: 200% 200%;#}
+{#    animation: gradientBG 3s ease infinite;#}
+{#  }#}
+{##}
+{#  @keyframes gradientBG {#}
+{#    0% { background-position: 0% 50%; }#}
+{#    50% { background-position: 100% 50%; }#}
+{#    100% { background-position: 0% 50%; }#}
+{#  }#}
+{##}
+{#  .bubble-container {#}
+{#    background: none;#}
+{#    border: none;#}
+{#    padding: 0;#}
+{#  }#}
+{##}
+{#  .bubbles {#}
+{#    display: flex;#}
+{#    flex-wrap: wrap;#}
+{#    gap: 30px;#}
+{#    justify-content: center;#}
+{#    perspective: 1000px;#}
+{#  }#}
+{##}
+{#  .bubble-group {#}
+{#    position: relative;#}
+{#    width: 140px;#}
+{#    height: 140px;#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    text-align: center;#}
+{#    color: white;#}
+{#    font-weight: bold;#}
+{#    transform-style: preserve-3d;#}
+{#    animation: float 6s ease-in-out infinite;#}
+{#  }#}
+{##}
+{#  @keyframes float {#}
+{#    0%, 100% { transform: translateY(0) rotateY(0); }#}
+{#    50% { transform: translateY(-15px) rotateY(10deg); }#}
+{#  }#}
+{##}
+{#  .bubble-group:nth-child(2) { animation-delay: 0.5s; }#}
+{#  .bubble-group:nth-child(3) { animation-delay: 1s; }#}
+{#  .bubble-group:nth-child(4) { animation-delay: 1.5s; }#}
+{#  .bubble-group:nth-child(5) { animation-delay: 2s; }#}
+{##}
+{#  .bubble-group svg {#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 140px;#}
+{#    height: 140px;#}
+{#    transform: rotate(-90deg);#}
+{#    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));#}
+{#  }#}
+{##}
+{#  .bubble-group text {#}
+{#    font-size: 12px;#}
+{#    fill: white;#}
+{#    font-weight: bold;#}
+{#  }#}
+{##}
+{#  .sub-bubble {#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    background-color: rgba(255, 255, 255, 0.25);#}
+{#    color: white;#}
+{#    font-size: 11px;#}
+{#    padding: 5px;#}
+{#    text-align: center;#}
+{#    box-shadow: 0 4px 15px rgba(0,0,0,0.1);#}
+{#    transition: all 0.3s ease;#}
+{#    position: absolute;#}
+{#    cursor: pointer;#}
+{#    backdrop-filter: blur(5px);#}
+{#    border: 1px solid rgba(255,255,255,0.2);#}
+{#  }#}
+{##}
+{#  .sub-bubble:hover {#}
+{#    transform: scale(1.1) translateZ(10px);#}
+{#    box-shadow: 0 8px 25px rgba(0,0,0,0.2);#}
+{#    z-index: 10;#}
+{#  }#}
+{##}
+{#  .sub-bubble.small { #}
+{#    width: 50px; #}
+{#    height: 50px; #}
+{#  }#}
+{##}
+{#  .sub-bubble.medium { #}
+{#    width: 70px; #}
+{#    height: 70px; #}
+{#  }#}
+{##}
+{#  /* Bubble colors with gradients */#}
+{#  .pink    { background: linear-gradient(135deg, #F48FB1, #EC407A); }#}
+{#  .purple  { background: linear-gradient(135deg, #AB47BC, #7B1FA2); }#}
+{#  .orange  { background: linear-gradient(135deg, #FFA726, #FB8C00); }#}
+{#  .red     { background: linear-gradient(135deg, #EF5350, #E53935); }#}
+{#  .grey    { background: linear-gradient(135deg, #757575, #424242); }#}
+{#  .violet  { background: linear-gradient(135deg, #CE93D8, #AB47BC); }#}
+{#  .rose    { background: linear-gradient(135deg, #EC407A, #C2185B); }#}
+{##}
+{#  /* Score bubble animation */#}
+{#  .score-bubble {#}
+{#    animation: pulse 2s infinite;#}
+{#  }#}
+{##}
+{#  @keyframes pulse {#}
+{#    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(162, 89, 255, 0.7); }#}
+{#    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(162, 89, 255, 0); }#}
+{#    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(162, 89, 255, 0); }#}
+{#  }#}
+{##}
+{#  /* Avatar animation */#}
+{#  .avatar-container {#}
+{#    position: relative;#}
+{#    width: 80px;#}
+{#    height: 80px;#}
+{#  }#}
+{##}
+{#  .avatar {#}
+{#    transition: all 0.3s ease;#}
+{#    border: 2px solid white;#}
+{#    box-shadow: 0 5px 15px rgba(0,0,0,0.1);#}
+{#  }#}
+{##}
+{#  .avatar:hover {#}
+{#    transform: scale(1.1);#}
+{#    box-shadow: 0 8px 25px rgba(0,0,0,0.2);#}
+{#  }#}
+{##}
+{#  /* Button styles */#}
+{#  .btn-primary-custom {#}
+{#    background: var(--secondary);#}
+{#    color: white;#}
+{#    border: none;#}
+{#    border-radius: 50px;#}
+{#    padding: 8px 20px;#}
+{#    font-weight: 500;#}
+{#    transition: all 0.3s ease;#}
+{#    box-shadow: 0 4px 15px rgba(162, 89, 255, 0.3);#}
+{#  }#}
+{##}
+{#  .btn-primary-custom:hover {#}
+{#    background: var(--primary);#}
+{#    transform: translateY(-2px);#}
+{#    box-shadow: 0 8px 25px rgba(162, 89, 255, 0.4);#}
+{#    color: white;#}
+{#  }#}
+{##}
+{#  .btn-outline-custom {#}
+{#    border: 2px solid var(--secondary);#}
+{#    color: var(--secondary);#}
+{#    border-radius: 50px;#}
+{#    padding: 8px 20px;#}
+{#    font-weight: 500;#}
+{#    transition: all 0.3s ease;#}
+{#  }#}
+{##}
+{#  .btn-outline-custom:hover {#}
+{#    background: var(--secondary);#}
+{#    color: white;#}
+{#    transform: translateY(-2px);#}
+{#    box-shadow: 0 8px 15px rgba(162, 89, 255, 0.2);#}
+{#  }#}
+{##}
+{#  /* Section headers */#}
+{#  .section-header {#}
+{#    position: relative;#}
+{#    padding-bottom: 10px;#}
+{#    margin-bottom: 20px;#}
+{#  }#}
+{##}
+{#  .section-header::after {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    bottom: 0;#}
+{#    left: 0;#}
+{#    width: 50px;#}
+{#    height: 3px;#}
+{#    background: linear-gradient(90deg, var(--primary), var(--accent));#}
+{#    border-radius: 3px;#}
+{#  }#}
+{##}
+{#  /* Tooltip for bubbles */#}
+{#  .tooltip-inner {#}
+{#    background: var(--dark);#}
+{#    padding: 8px 12px;#}
+{#    border-radius: 8px;#}
+{#    font-size: 12px;#}
+{#  }#}
+{##}
+{#  /* Responsive adjustments */#}
+{#  @media (max-width: 768px) {#}
+{#    .bubbles {#}
+{#      gap: 15px;#}
+{#    }#}
+{##}
+{#    .bubble-group {#}
+{#      width: 100px;#}
+{#      height: 100px;#}
+{#    }#}
+{##}
+{#    .bubble-group svg {#}
+{#      width: 100px;#}
+{#      height: 100px;#}
+{#    }#}
+{#  }#}
+{##}
+{#  /* Animated background elements */#}
+{#  .bg-shapes {#}
+{#    position: fixed;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    z-index: -1;#}
+{#    overflow: hidden;#}
+{#  }#}
+{##}
+{#  .shape {#}
+{#    position: absolute;#}
+{#    border-radius: 50%;#}
+{#    opacity: 0.1;#}
+{#    filter: blur(40px);#}
+{#  }#}
+{##}
+{#  .shape-1 {#}
+{#    width: 300px;#}
+{#    height: 300px;#}
+{#    background: var(--secondary);#}
+{#    top: -100px;#}
+{#    left: -100px;#}
+{#    animation: float-shape 15s ease-in-out infinite;#}
+{#  }#}
+{##}
+{#  .shape-2 {#}
+{#    width: 400px;#}
+{#    height: 400px;#}
+{#    background: var(--primary);#}
+{#    bottom: -150px;#}
+{#    right: -100px;#}
+{#    animation: float-shape 18s ease-in-out infinite reverse;#}
+{#  }#}
+{##}
+{#  @keyframes float-shape {#}
+{#    0%, 100% { transform: translate(0, 0); }#}
+{#    25% { transform: translate(50px, 50px); }#}
+{#    50% { transform: translate(0, 100px); }#}
+{#    75% { transform: translate(-50px, 50px); }#}
+{#  }#}
+{#</style>#}
+{##}
+{#<!-- Animated background shapes -->#}
+{#<div class="bg-shapes">#}
+{#  <div class="shape shape-1"></div>#}
+{#  <div class="shape shape-2"></div>#}
+{#</div>#}
+{##}
+{#<div class="container py-5">#}
+{#  <!-- Strategic Collaboration (avatars + score) -->#}
+{#  <div class="row mb-4">#}
+{#    <div class="col-12">#}
+{#      <div class="card">#}
+{#        <div class="card-body d-flex align-items-center p-4">#}
+{#          <!-- Avatars superposés -->#}
+{#          <div class="position-relative me-4" style="width:80px;height:80px;">#}
+{#            {% if matched_avatar_url %}#}
+{#              <img src="{{ matched_avatar_url }}" alt="Matched avatar"#}
+{#                   class="rounded-circle position-absolute top-0 start-50 translate-middle avatar"#}
+{#                   style="width:80px;height:80px;border:2px solid #fff;object-fit:cover;z-index:2;">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}&background=random" #}
+{#                   class="rounded-circle position-absolute top-0 start-50 translate-middle avatar"#}
+{#                   style="width:80px;height:80px;border:2px solid #fff;object-fit:cover;z-index:2;">#}
+{#            {% endif %}#}
+{#            {% if seeker_avatar_url %}#}
+{#              <img src="{{ seeker_avatar_url }}" alt="Seeker avatar"#}
+{#                   class="rounded-circle avatar"#}
+{#                   style="width:80px;height:80px;object-fit:cover;z-index:1;">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}&background=random"#}
+{#                   class="rounded-circle avatar"#}
+{#                   style="width:80px;height:80px;object-fit:cover;z-index:1;">#}
+{#            {% endif %}#}
+{#            <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center justify-content-center text-white rounded-circle score-bubble"#}
+{#                 style="width:60px;height:60px;background:var(--secondary);font-weight:600;z-index:3;">#}
+{#              {{ match.score|floatformat:0 }}%#}
+{#            </div>#}
+{#          </div>#}
+{##}
+{#          <!-- Titre et résumé -->#}
+{#          <div>#}
+{#            <h4 class="mb-1" style="color:var(--dark);font-weight:700;">Strategic Collaboration</h4>#}
+{#            <p class="mb-0 text-muted">#}
+{#              {{ match.summary_text|default:"These profiles demonstrate strong synergy and complementary experience." }}#}
+{#            </p>#}
+{#          </div>#}
+{##}
+{#          <!-- Action buttons -->#}
+{#          <div class="ms-auto d-flex gap-2">#}
+{#            <button class="btn btn-primary-custom">#}
+{#              <i class="fas fa-envelope me-2"></i>Send Message#}
+{#            </button>#}
+{#            <button class="btn btn-outline-custom">#}
+{#              <i class="fas fa-calendar-plus me-2"></i>Schedule Meeting#}
+{#            </button>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#  <!-- Contenu principal -->#}
+{#  <div class="row g-4">#}
+{#    <!-- Colonne gauche -->#}
+{#    <div class="col-lg-6">#}
+{#      <!-- Profil & About -->#}
+{#      <div class="card mb-4">#}
+{#        <div class="card-body">#}
+{#          <h5 class="section-header">Profile Overview</h5>#}
+{#          <div class="row align-items-center">#}
+{#            <div class="col-auto text-center">#}
+{#               Toujours afficher l'avatar de la personne matchée #}
+{#              {% if matched_avatar_url %}#}
+{#                <img src="{{ matched_avatar_url }}" class="rounded-circle mb-2 avatar"#}
+{#                     style="width:100px;height:100px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% else %}#}
+{#                <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}&background=random" #}
+{#                     class="rounded-circle mb-2 avatar"#}
+{#                     style="width:100px;height:100px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% endif %}#}
+{##}
+{#              <h5 class="mb-1">{{ match.profile.name }}</h5>#}
+{#              <p class="small text-muted">{{ match.profile.headline|default:"" }}</p>#}
+{##}
+{#              <div class="d-flex justify-content-center gap-2 mt-2">#}
+{#                <a href="{{ match.profile.profile_url }}" target="_blank" class="btn btn-sm btn-primary-custom">#}
+{#                  <i class="fas fa-external-link-alt me-1"></i> View Profile#}
+{#                </a>#}
+{#                <button class="btn btn-sm btn-outline-custom">#}
+{#                  <i class="fas fa-share-alt me-1"></i> Share#}
+{#                </button>#}
+{#              </div>#}
+{##}
+{#              <!-- Social links -->#}
+{#              <div class="d-flex justify-content-center gap-2 mt-3">#}
+{#                <a href="#" class="text-muted"><i class="fab fa-linkedin-in"></i></a>#}
+{#                <a href="#" class="text-muted"><i class="fab fa-twitter"></i></a>#}
+{#                <a href="#" class="text-muted"><i class="fas fa-globe"></i></a>#}
+{#              </div>#}
+{#            </div>#}
+{#            <div class="col">#}
+{#              <h6 class="text-muted fw-bold mb-3">About:</h6>#}
+{#              <p class="mb-3" style="line-height:1.6;">{{ match.profile.about|default:"No information provided." }}</p>#}
+{##}
+{#              <!-- Skills/Tags -->#}
+{#              <div class="mb-3">#}
+{#                <h6 class="text-muted fw-bold mb-2">Key Skills:</h6>#}
+{#                <div class="d-flex flex-wrap gap-2">#}
+{#                  <span class="badge bg-light text-dark">Leadership</span>#}
+{#                  <span class="badge bg-light text-dark">Strategy</span>#}
+{#                  <span class="badge bg-light text-dark">Innovation</span>#}
+{#                  <span class="badge bg-light text-dark">Collaboration</span>#}
+{#                </div>#}
+{#              </div>#}
+{##}
+{#              <div class="d-flex gap-2">#}
+{#                <button class="btn btn-primary-custom btn-sm">#}
+{#                  <i class="fas fa-envelope me-1"></i> Message#}
+{#                </button>#}
+{#                <button class="btn btn-outline-custom btn-sm">#}
+{#                  <i class="fas fa-bell me-1"></i> Follow#}
+{#                </button>#}
+{#                <button class="btn btn-outline-custom btn-sm">#}
+{#                  <i class="fas fa-ellipsis-h"></i>#}
+{#                </button>#}
+{#              </div>#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Alignment Chart -->#}
+{#      <div class="card">#}
+{#        <div class="card-body">#}
+{#          <h5 class="section-header">Alignment Score – {{ user.get_full_name }} & {{ match.profile.name }}</h5>#}
+{#          <div class="position-relative">#}
+{#            <img src="{{ bar_chart_url }}" alt="Alignment Chart" class="img-fluid rounded-3" style="border:1px solid #eee;">#}
+{#            <div class="position-absolute top-0 end-0 mt-2 me-2">#}
+{#              <button class="btn btn-sm btn-outline-custom">#}
+{#                <i class="fas fa-download me-1"></i> Export#}
+{#              </button>#}
+{#            </div>#}
+{#          </div>#}
+{##}
+{#          <!-- Legend -->#}
+{#          <div class="d-flex justify-content-center gap-4 mt-3">#}
+{#            <div class="d-flex align-items-center">#}
+{#              <div class="me-2" style="width:12px;height:12px;background:var(--primary);border-radius:2px;"></div>#}
+{#              <small class="text-muted">{{ user.get_full_name }}</small>#}
+{#            </div>#}
+{#            <div class="d-flex align-items-center">#}
+{#              <div class="me-2" style="width:12px;height:12px;background:var(--secondary);border-radius:2px;"></div>#}
+{#              <small class="text-muted">{{ match.profile.name }}</small>#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Colonne droite : bulles -->#}
+{#    <div class="col-lg-6">#}
+{#      <div class="card h-100">#}
+{#        <div class="card-body">#}
+{#          <h5 class="section-header">Synergy by Domain</h5>#}
+{#          <div class="bubble-container">#}
+{#            <div class="bubbles">#}
+{#              {% for grp in bubble_groups %}#}
+{#                <div class="bubble-group {{ grp.cls }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ grp.group }} - Synergy Score: {{ grp.score }}%">#}
+{#                  <svg viewBox="0 0 140 140">#}
+{#                    <defs>#}
+{#                      <path id="curve-{{ forloop.counter }}" d="M 20,70 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"></path>#}
+{#                    </defs>#}
+{#                    <text>#}
+{#                      <textPath xlink:href="#curve-{{ forloop.counter }}" startOffset="40%">#}
+{#                        ● {{ grp.group }}#}
+{#                      </textPath>#}
+{#                    </text>#}
+{#                  </svg>#}
+{#                  {% if grp.subs %}#}
+{#                    {% for sub in grp.subs %}#}
+{#                      <div class="sub-bubble small" style="left:{{ sub.left }}px; top:{{ sub.top }}px;" #}
+{#                           data-bs-toggle="tooltip" data-bs-placement="top" title="{{ sub.label }} - Score: {{ sub.score }}%">#}
+{#                        {{ sub.label }}#}
+{#                      </div>#}
+{#                    {% endfor %}#}
+{#                  {% else %}#}
+{#                    <div class="sub-bubble medium" data-bs-toggle="tooltip" data-bs-placement="top" title="Score: {{ grp.score }}%">#}
+{#                      {{ grp.main }}#}
+{#                    </div>#}
+{#                  {% endif %}#}
+{#                </div>#}
+{#              {% endfor %}#}
+{#            </div>#}
+{#          </div>#}
+{##}
+{#          <!-- Legend -->#}
+{#          <div class="mt-4 pt-3 border-top">#}
+{#            <h6 class="text-muted fw-bold mb-2">Synergy Legend:</h6>#}
+{#            <div class="d-flex flex-wrap gap-3">#}
+{#              <div class="d-flex align-items-center">#}
+{#                <div class="me-2" style="width:12px;height:12px;background:var(--pink);border-radius:50%;"></div>#}
+{#                <small class="text-muted">Skills Match</small>#}
+{#              </div>#}
+{#              <div class="d-flex align-items-center">#}
+{#                <div class="me-2" style="width:12px;height:12px;background:var(--purple);border-radius:50%;"></div>#}
+{#                <small class="text-muted">Experience</small>#}
+{#              </div>#}
+{#              <div class="d-flex align-items-center">#}
+{#                <div class="me-2" style="width:12px;height:12px;background:var(--orange);border-radius:50%;"></div>#}
+{#                <small class="text-muted">Goals</small>#}
+{#              </div>#}
+{#              <div class="d-flex align-items-center">#}
+{#                <div class="me-2" style="width:12px;height:12px;background:var(--red);border-radius:50%;"></div>#}
+{#                <small class="text-muted">Values</small>#}
+{#              </div>#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{#</div>#}
+{##}
+{#<!-- JavaScript for animations and interactivity -->#}
+{#<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>#}
+{#<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>#}
+{#<script>#}
+{#  // Initialize tooltips#}
+{#  document.addEventListener('DOMContentLoaded', function() {#}
+{#    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));#}
+{#    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {#}
+{#      return new bootstrap.Tooltip(tooltipTriggerEl);#}
+{#    });#}
+{##}
+{#    // Add hover effect to cards#}
+{#    const cards = document.querySelectorAll('.card');#}
+{#    cards.forEach(card => {#}
+{#      card.addEventListener('mouseenter', () => {#}
+{#        card.style.transform = 'translateY(-5px)';#}
+{#      });#}
+{#      card.addEventListener('mouseleave', () => {#}
+{#        card.style.transform = '';#}
+{#      });#}
+{#    });#}
+{##}
+{#    // Bubble click animation#}
+{#    const bubbles = document.querySelectorAll('.bubble-group, .sub-bubble');#}
+{#    bubbles.forEach(bubble => {#}
+{#      bubble.addEventListener('click', function() {#}
+{#        this.style.transform = 'scale(0.95)';#}
+{#        setTimeout(() => {#}
+{#          this.style.transform = '';#}
+{#        }, 300);#}
+{#      });#}
+{#    });#}
+{#  });#}
+{#</script>#}
+{#{% endblock %}#}
+
+
+
+
+{##}
+{#{% extends "profiles/base.html" %}#}
+{#{% load static %}#}
+{##}
+{#{% block content %}#}
+{#<style>#}
+{#  /* Variables CSS modernes */#}
+{#  :root {#}
+{#    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);#}
+{#    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);#}
+{#    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);#}
+{#    --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);#}
+{#    --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);#}
+{#    --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);#}
+{#    --glass-bg: rgba(255, 255, 255, 0.1);#}
+{#    --glass-border: rgba(255, 255, 255, 0.2);#}
+{#    --shadow-1: 0 8px 32px rgba(31, 38, 135, 0.37);#}
+{#    --shadow-2: 0 15px 35px rgba(31, 38, 135, 0.2);#}
+{#    --shadow-3: 0 25px 50px rgba(31, 38, 135, 0.15);#}
+{#  }#}
+{##}
+{#  /* Animations globales */#}
+{#  @keyframes float {#}
+{#    0%, 100% { transform: translateY(0px); }#}
+{#    50% { transform: translateY(-10px); }#}
+{#  }#}
+{##}
+{#  @keyframes pulse-glow {#}
+{#    0%, 100% { box-shadow: 0 0 20px rgba(167, 71, 188, 0.3); }#}
+{#    50% { box-shadow: 0 0 40px rgba(167, 71, 188, 0.8); }#}
+{#  }#}
+{##}
+{#  @keyframes rotate-border {#}
+{#    0% { transform: rotate(0deg); }#}
+{#    100% { transform: rotate(360deg); }#}
+{#  }#}
+{##}
+{#  @keyframes shimmer {#}
+{#    0% { background-position: -200% 0; }#}
+{#    100% { background-position: 200% 0; }#}
+{#  }#}
+{##}
+{#  @keyframes bubble-bounce {#}
+{#    0%, 100% { transform: scale(1) rotate(0deg); }#}
+{#    25% { transform: scale(1.05) rotate(2deg); }#}
+{#    75% { transform: scale(0.95) rotate(-2deg); }#}
+{#  }#}
+{##}
+{#  @keyframes gradient-shift {#}
+{#    0% { background-position: 0% 50%; }#}
+{#    50% { background-position: 100% 50%; }#}
+{#    100% { background-position: 0% 50%; }#}
+{#  }#}
+{##}
+{#  /* Container principal avec effet parallax */#}
+{#  .container {#}
+{#    position: relative;#}
+{#    z-index: 1;#}
+{#  }#}
+{##}
+{#  .container::before {#}
+{#    content: '';#}
+{#    position: fixed;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);#}
+{#    background-size: 400% 400%;#}
+{#    animation: gradient-shift 15s ease infinite;#}
+{#    z-index: -2;#}
+{#    opacity: 0.1;#}
+{#  }#}
+{##}
+{#  /* Cards avec glassmorphism avancé */#}
+{#  .glass-card {#}
+{#    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));#}
+{#    backdrop-filter: blur(20px);#}
+{#    border: 1px solid rgba(255, 255, 255, 0.2);#}
+{#    border-radius: 20px;#}
+{#    box-shadow: var(--shadow-2);#}
+{#    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);#}
+{#    position: relative;#}
+{#    overflow: hidden;#}
+{#  }#}
+{##}
+{#  .glass-card::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: -100%;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);#}
+{#    transition: left 0.8s;#}
+{#  }#}
+{##}
+{#  .glass-card:hover::before {#}
+{#    left: 100%;#}
+{#  }#}
+{##}
+{#  .glass-card:hover {#}
+{#    transform: translateY(-10px) scale(1.02);#}
+{#    box-shadow: var(--shadow-3);#}
+{#    border-color: rgba(255, 255, 255, 0.4);#}
+{#  }#}
+{##}
+{#  /* Strategic Collaboration Card */#}
+{#  .collaboration-card {#}
+{#    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);#}
+{#    border: none;#}
+{#    border-radius: 25px;#}
+{#    overflow: hidden;#}
+{#    position: relative;#}
+{#    animation: pulse-glow 3s ease-in-out infinite;#}
+{#  }#}
+{##}
+{#  .collaboration-card::after {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: -2px;#}
+{#    left: -2px;#}
+{#    right: -2px;#}
+{#    bottom: -2px;#}
+{#    background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7);#}
+{#    background-size: 300% 300%;#}
+{#    border-radius: 25px;#}
+{#    z-index: -1;#}
+{#    animation: rotate-border 3s linear infinite;#}
+{#  }#}
+{##}
+{#  /* Avatars avec animations */#}
+{#  .avatar-container {#}
+{#    position: relative;#}
+{#    animation: float 3s ease-in-out infinite;#}
+{#  }#}
+{##}
+{#  .avatar-img {#}
+{#    transition: all 0.4s ease;#}
+{#    filter: brightness(1.1) contrast(1.1);#}
+{#    position: relative;#}
+{#  }#}
+{##}
+{#  .avatar-img::after {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    right: 0;#}
+{#    bottom: 0;#}
+{#    border-radius: 50%;#}
+{#    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);#}
+{#    opacity: 0;#}
+{#    transition: opacity 0.3s ease;#}
+{#  }#}
+{##}
+{#  .avatar-img:hover::after {#}
+{#    opacity: 1;#}
+{#  }#}
+{##}
+{#  .avatar-img:hover {#}
+{#    transform: scale(1.1) rotate(5deg);#}
+{#    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);#}
+{#  }#}
+{##}
+{#  /* Score badge animé */#}
+{#  .score-badge {#}
+{#    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);#}
+{#    border: 3px solid rgba(255, 255, 255, 0.3);#}
+{#    animation: pulse-glow 2s ease-in-out infinite alternate;#}
+{#    position: relative;#}
+{#    overflow: hidden;#}
+{#  }#}
+{##}
+{#  .score-badge::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: -100%;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);#}
+{#    animation: shimmer 2s infinite;#}
+{#  }#}
+{##}
+{#  /* Boutons modernes */#}
+{#  .btn-modern {#}
+{#    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);#}
+{#    border: none;#}
+{#    border-radius: 25px;#}
+{#    padding: 12px 24px;#}
+{#    color: white;#}
+{#    font-weight: 600;#}
+{#    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);#}
+{#    position: relative;#}
+{#    overflow: hidden;#}
+{#    text-transform: uppercase;#}
+{#    letter-spacing: 1px;#}
+{#  }#}
+{##}
+{#  .btn-modern::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: -100%;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);#}
+{#    transition: left 0.5s;#}
+{#  }#}
+{##}
+{#  .btn-modern:hover::before {#}
+{#    left: 100%;#}
+{#  }#}
+{##}
+{#  .btn-modern:hover {#}
+{#    transform: translateY(-3px) scale(1.05);#}
+{#    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);#}
+{#    color: white;#}
+{#  }#}
+{##}
+{#  .btn-outline-modern {#}
+{#    background: transparent;#}
+{#    border: 2px solid #667eea;#}
+{#    color: #667eea;#}
+{#    border-radius: 25px;#}
+{#    padding: 10px 20px;#}
+{#    transition: all 0.3s ease;#}
+{#    position: relative;#}
+{#    overflow: hidden;#}
+{#  }#}
+{##}
+{#  .btn-outline-modern::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: -100%;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);#}
+{#    transition: left 0.3s ease;#}
+{#    z-index: -1;#}
+{#  }#}
+{##}
+{#  .btn-outline-modern:hover::before {#}
+{#    left: 0;#}
+{#  }#}
+{##}
+{#  .btn-outline-modern:hover {#}
+{#    color: white;#}
+{#    border-color: transparent;#}
+{#    transform: translateY(-2px);#}
+{#  }#}
+{##}
+{#  /* Bulles système révolutionnaire */#}
+{#  .bubble-container {#}
+{#    background: none;#}
+{#    border: none;#}
+{#    padding: 20px;#}
+{#    position: relative;#}
+{#  }#}
+{##}
+{#  .bubbles {#}
+{#    display: flex;#}
+{#    flex-wrap: wrap;#}
+{#    gap: 40px;#}
+{#    justify-content: center;#}
+{#    position: relative;#}
+{#  }#}
+{##}
+{#  .bubble-group {#}
+{#    position: relative;#}
+{#    width: 160px;#}
+{#    height: 160px;#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    text-align: center;#}
+{#    color: white;#}
+{#    font-weight: bold;#}
+{#    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);#}
+{#    animation: bubble-bounce 4s ease-in-out infinite;#}
+{#    cursor: pointer;#}
+{#    overflow: visible;#}
+{#  }#}
+{##}
+{#  .bubble-group::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: -5px;#}
+{#    left: -5px;#}
+{#    right: -5px;#}
+{#    bottom: -5px;#}
+{#    border-radius: 50%;#}
+{#    background: linear-gradient(45deg, rgba(255, 255, 255, 0.2), transparent);#}
+{#    opacity: 0;#}
+{#    transition: opacity 0.3s ease;#}
+{#  }#}
+{##}
+{#  .bubble-group:hover::before {#}
+{#    opacity: 1;#}
+{#  }#}
+{##}
+{#  .bubble-group:hover {#}
+{#    transform: scale(1.15) rotate(10deg);#}
+{#    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);#}
+{#    z-index: 10;#}
+{#  }#}
+{##}
+{#  .bubble-group svg {#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 160px;#}
+{#    height: 160px;#}
+{#    transform: rotate(-90deg);#}
+{#    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));#}
+{#  }#}
+{##}
+{#  .bubble-group text {#}
+{#    font-size: 13px;#}
+{#    fill: white;#}
+{#    font-weight: bold;#}
+{#    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);#}
+{#  }#}
+{##}
+{#  .sub-bubble {#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));#}
+{#    backdrop-filter: blur(10px);#}
+{#    color: white;#}
+{#    font-size: 11px;#}
+{#    font-weight: 600;#}
+{#    padding: 8px;#}
+{#    text-align: center;#}
+{#    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);#}
+{#    border: 1px solid rgba(255, 255, 255, 0.3);#}
+{#    transition: all 0.3s ease;#}
+{#    position: absolute;#}
+{#  }#}
+{##}
+{#  .sub-bubble:hover {#}
+{#    transform: scale(1.2);#}
+{#    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2));#}
+{#  }#}
+{##}
+{#  .sub-bubble.small { #}
+{#    width: 55px; #}
+{#    height: 55px; #}
+{#    font-size: 10px;#}
+{#  }#}
+{##}
+{#  .sub-bubble.medium { #}
+{#    width: 80px; #}
+{#    height: 80px; #}
+{#    font-size: 12px;#}
+{#  }#}
+{##}
+{#  /* Couleurs bulles avec gradients */#}
+{#  .pink { #}
+{#    background: linear-gradient(135deg, #F48FB1 0%, #E91E63 100%);#}
+{#    box-shadow: 0 10px 30px rgba(244, 143, 177, 0.4);#}
+{#  }#}
+{##}
+{#  .purple { #}
+{#    background: linear-gradient(135deg, #AB47BC 0%, #7B1FA2 100%);#}
+{#    box-shadow: 0 10px 30px rgba(171, 71, 188, 0.4);#}
+{#  }#}
+{##}
+{#  .orange { #}
+{#    background: linear-gradient(135deg, #FFA726 0%, #FF9800 100%);#}
+{#    box-shadow: 0 10px 30px rgba(255, 167, 38, 0.4);#}
+{#  }#}
+{##}
+{#  .red { #}
+{#    background: linear-gradient(135deg, #EF5350 0%, #F44336 100%);#}
+{#    box-shadow: 0 10px 30px rgba(239, 83, 80, 0.4);#}
+{#  }#}
+{##}
+{#  .grey { #}
+{#    background: linear-gradient(135deg, #757575 0%, #424242 100%);#}
+{#    box-shadow: 0 10px 30px rgba(117, 117, 117, 0.4);#}
+{#  }#}
+{##}
+{#  .violet { #}
+{#    background: linear-gradient(135deg, #CE93D8 0%, #BA68C8 100%);#}
+{#    box-shadow: 0 10px 30px rgba(206, 147, 216, 0.4);#}
+{#  }#}
+{##}
+{#  .rose { #}
+{#    background: linear-gradient(135deg, #EC407A 0%, #E91E63 100%);#}
+{#    box-shadow: 0 10px 30px rgba(236, 64, 122, 0.4);#}
+{#  }#}
+{##}
+{#  /* Titre avec effet néon */#}
+{#  .neon-title {#}
+{#    background: linear-gradient(45deg, #667eea, #764ba2, #667eea);#}
+{#    background-size: 200% 200%;#}
+{#    animation: gradient-shift 3s ease infinite;#}
+{#    -webkit-background-clip: text;#}
+{#    -webkit-text-fill-color: transparent;#}
+{#    background-clip: text;#}
+{#    font-weight: 800;#}
+{#    text-shadow: 0 0 20px rgba(102, 126, 234, 0.5);#}
+{#  }#}
+{##}
+{#  /* Graphique avec effet de loading */#}
+{#  .chart-container {#}
+{#    position: relative;#}
+{#    overflow: hidden;#}
+{#    border-radius: 15px;#}
+{#  }#}
+{##}
+{#  .chart-container::before {#}
+{#    content: '';#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: -100%;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);#}
+{#    animation: shimmer 3s infinite;#}
+{#  }#}
+{##}
+{#  .chart-container img {#}
+{#    transition: all 0.3s ease;#}
+{#    filter: brightness(1.1) contrast(1.05);#}
+{#  }#}
+{##}
+{#  .chart-container:hover img {#}
+{#    transform: scale(1.02);#}
+{#  }#}
+{##}
+{#  /* Responsive amélioré */#}
+{#  @media (max-width: 768px) {#}
+{#    .bubble-group {#}
+{#      width: 120px;#}
+{#      height: 120px;#}
+{#    }#}
+{##}
+{#    .bubble-group svg {#}
+{#      width: 120px;#}
+{#      height: 120px;#}
+{#    }#}
+{##}
+{#    .sub-bubble.small { width: 45px; height: 45px; font-size: 9px; }#}
+{#    .sub-bubble.medium { width: 65px; height: 65px; font-size: 11px; }#}
+{##}
+{#    .avatar-container {#}
+{#      width: 60px !important;#}
+{#      height: 60px !important;#}
+{#    }#}
+{##}
+{#    .score-badge {#}
+{#      width: 45px !important;#}
+{#      height: 45px !important;#}
+{#      font-size: 12px;#}
+{#    }#}
+{#  }#}
+{##}
+{#  /* Effet particules flottantes */#}
+{#  .particles {#}
+{#    position: fixed;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 100%;#}
+{#    height: 100%;#}
+{#    pointer-events: none;#}
+{#    z-index: -1;#}
+{#  }#}
+{##}
+{#  .particle {#}
+{#    position: absolute;#}
+{#    width: 4px;#}
+{#    height: 4px;#}
+{#    background: rgba(102, 126, 234, 0.3);#}
+{#    border-radius: 50%;#}
+{#    animation: float-particle 20s infinite linear;#}
+{#  }#}
+{##}
+{#  @keyframes float-particle {#}
+{#    0% {#}
+{#      transform: translateY(100vh) scale(0);#}
+{#      opacity: 1;#}
+{#    }#}
+{#    100% {#}
+{#      transform: translateY(-10vh) scale(1);#}
+{#      opacity: 0;#}
+{#    }#}
+{#  }#}
+{#</style>#}
+{##}
+{#<!-- Particules flottantes -->#}
+{#<div class="particles">#}
+{#  <div class="particle" style="left: 10%; animation-delay: 0s;"></div>#}
+{#  <div class="particle" style="left: 20%; animation-delay: 2s;"></div>#}
+{#  <div class="particle" style="left: 30%; animation-delay: 4s;"></div>#}
+{#  <div class="particle" style="left: 40%; animation-delay: 6s;"></div>#}
+{#  <div class="particle" style="left: 50%; animation-delay: 8s;"></div>#}
+{#  <div class="particle" style="left: 60%; animation-delay: 10s;"></div>#}
+{#  <div class="particle" style="left: 70%; animation-delay: 12s;"></div>#}
+{#  <div class="particle" style="left: 80%; animation-delay: 14s;"></div>#}
+{#  <div class="particle" style="left: 90%; animation-delay: 16s;"></div>#}
+{#</div>#}
+{##}
+{#<div class="container py-5">#}
+{##}
+{#  <!-- Strategic Collaboration (avatars + score) -->#}
+{#  <div class="row mb-5">#}
+{#    <div class="col-12">#}
+{#      <div class="collaboration-card shadow-lg">#}
+{#        <div class="card-body d-flex align-items-center p-4">#}
+{##}
+{#          <!-- Avatars superposés -->#}
+{#          <div class="avatar-container position-relative me-4" style="width:90px;height:90px;">#}
+{#            {% if matched_avatar_url %}#}
+{#              <img src="{{ matched_avatar_url }}" alt="Matched avatar"#}
+{#                   class="avatar-img rounded-circle position-absolute top-0 start-50 translate-middle"#}
+{#                   style="width:90px;height:90px;border:3px solid rgba(255,255,255,0.5);object-fit:cover;">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}" #}
+{#                   class="avatar-img rounded-circle position-absolute top-0 start-50 translate-middle"#}
+{#                   style="width:90px;height:90px;border:3px solid rgba(255,255,255,0.5);object-fit:cover;">#}
+{#            {% endif %}#}
+{#            {% if seeker_avatar_url %}#}
+{#              <img src="{{ seeker_avatar_url }}" alt="Seeker avatar"#}
+{#                   class="avatar-img rounded-circle"#}
+{#                   style="width:90px;height:90px;object-fit:cover;border:3px solid rgba(255,255,255,0.5);">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}"#}
+{#                   class="avatar-img rounded-circle"#}
+{#                   style="width:90px;height:90px;object-fit:cover;border:3px solid rgba(255,255,255,0.5);">#}
+{#            {% endif %}#}
+{#            <div class="score-badge position-absolute top-100 start-50 translate-middle d-flex align-items-center justify-content-center text-white rounded-circle"#}
+{#                 style="width:70px;height:70px;font-weight:700;font-size:16px;">#}
+{#              {{ match.score|floatformat:0 }}%#}
+{#            </div>#}
+{#          </div>#}
+{##}
+{#          <!-- Titre et résumé -->#}
+{#          <div class="flex-grow-1">#}
+{#            <h3 class="neon-title mb-3">✨ Strategic Collaboration</h3>#}
+{#            <p class="mb-0 text-white fs-5 opacity-90">#}
+{#              {{ match.summary_text|default:"These profiles demonstrate strong synergy and complementary experience with exceptional potential for innovative collaboration." }}#}
+{#            </p>#}
+{#          </div>#}
+{##}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#  <!-- Contenu principal -->#}
+{#  <div class="row g-4">#}
+{#    <!-- Colonne gauche -->#}
+{#    <div class="col-lg-6">#}
+{##}
+{#      <!-- Profil & About -->#}
+{#      <div class="glass-card shadow-lg mb-4">#}
+{#        <div class="card-body p-4">#}
+{#          <div class="row align-items-center">#}
+{#            <div class="col-auto text-center">#}
+{#               Toujours afficher l'avatar de la personne matchée #}
+{#              {% if matched_avatar_url %}#}
+{#                <img src="{{ matched_avatar_url }}" class="avatar-img rounded-circle mb-3"#}
+{#                     style="width:100px;height:100px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% else %}#}
+{#                <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}" #}
+{#                     class="avatar-img rounded-circle mb-3"#}
+{#                     style="width:100px;height:100px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% endif %}#}
+{##}
+{#              <h5 class="neon-title mb-2">{{ match.profile.name }}</h5>#}
+{#              <p class="text-muted mb-3">{{ match.profile.headline|default:"" }}</p>#}
+{#              <a href="{{ match.profile.profile_url }}" target="_blank" class="btn btn-outline-modern">#}
+{#                🔗 Voir le profil#}
+{#              </a>#}
+{#            </div>#}
+{#            <div class="col">#}
+{#              <h6 class="neon-title fw-bold mb-3">💡 About:</h6>#}
+{#              <p class="mb-4 text-dark opacity-80">{{ match.profile.about|default:"Profil en cours de développement - de grandes choses se préparent !" }}</p>#}
+{#              <div class="d-flex gap-3 flex-wrap">#}
+{#                <button class="btn btn-modern">#}
+{#                  💬 Message#}
+{#                </button>#}
+{#                <button class="btn btn-outline-modern">#}
+{#                  👁️ Suivi#}
+{#                </button>#}
+{#                <button class="btn btn-outline-modern">#}
+{#                  ⭐ Plus#}
+{#                </button>#}
+{#              </div>#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Alignment Chart -->#}
+{#      <div class="glass-card shadow-lg">#}
+{#        <div class="card-body p-4">#}
+{#          <h5 class="neon-title mb-4">📊 Alignment Score – {{ user.get_full_name }} & {{ match.profile.name }}</h5>#}
+{#          <div class="chart-container">#}
+{#            <img src="{{ bar_chart_url }}" alt="Alignment Chart" class="img-fluid w-100" style="border-radius:15px;">#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Colonne droite : bulles -->#}
+{#    <div class="col-lg-6">#}
+{#      <div class="glass-card shadow-lg h-100">#}
+{#        <div class="card-body p-4">#}
+{#          <h5 class="neon-title mb-4">🎯 Synergie par domaine</h5>#}
+{#          <div class="bubble-container">#}
+{#            <div class="bubbles">#}
+{#              {% for grp in bubble_groups %}#}
+{#                <div class="bubble-group {{ grp.cls }}" style="animation-delay: {% cycle '0s' '0.2s' '0.4s' '0.6s' '0.8s' '1s' '1.2s' %};">#}
+{#                  <svg viewBox="0 0 160 160">#}
+{#                    <defs>#}
+{#                      <path id="curve-{{ forloop.counter }}" d="M 25,80 a 55,55 0 1,1 110,0 a 55,55 0 1,1 -110,0"></path>#}
+{#                    </defs>#}
+{#                    <text>#}
+{#                      <textPath xlink:href="#curve-{{ forloop.counter }}" startOffset="40%">#}
+{#                        ✨ {{ grp.group }}#}
+{#                      </textPath>#}
+{#                    </text>#}
+{#                  </svg>#}
+{#                  {% if grp.subs %}#}
+{#                    {% for sub in grp.subs %}#}
+{#                      <div class="sub-bubble small" style="left:{{ sub.left }}px; top:{{ sub.top }}px;">{{ sub.label }}</div>#}
+{#                    {% endfor %}#}
+{#                  {% else %}#}
+{#                    <div class="sub-bubble medium">{{ grp.main }}</div>#}
+{#                  {% endif %}#}
+{#                </div>#}
+{#              {% endfor %}#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#// Ajout d'interactivité avancée#}
+{#document.addEventListener('DOMContentLoaded', function() {#}
+{#    // Animation des bulles au clic#}
+{#    document.querySelectorAll('.bubble-group').forEach(bubble => {#}
+{#        bubble.addEventListener('click', function() {#}
+{#            this.style.animation = 'none';#}
+{#            setTimeout(() => {#}
+{#                this.style.animation = 'bubble-bounce 1s ease-in-out';#}
+{#            }, 100);#}
+{#        });#}
+{#    });#}
+{##}
+{#    // Effet de suivi de souris sur les cards#}
+{#    document.querySelectorAll('.glass-card').forEach(card => {#}
+{#        card.addEventListener('mousemove', function(e) {#}
+{#            const rect = this.getBoundingClientRect();#}
+{#            const x = e.clientX - rect.left;#}
+{#            const y = e.clientY - rect.top;#}
+{##}
+{#            const centerX = rect.width / 2;#}
+{#            const centerY = rect.height / 2;#}
+{##}
+{#            const rotateX = (y - centerY) / 10;#}
+{#            const rotateY = (centerX - x) / 10;#}
+{##}
+{#            this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;#}
+{#        });#}
+{##}
+{#        card.addEventListener('mouseleave', function() {#}
+{#            this.style.transform = 'none';#}
+{#        });#}
+{#    });#}
+{##}
+{#    // Génération dynamique de particules#}
+{#    function createParticle() {#}
+{#        const particle = document.createElement('div');#}
+{#        particle.className = 'particle';#}
+{#        particle.style.left = Math.random() * 100 + '%';#}
+{#        particle.style.animationDelay = Math.random() * 20 + 's';#}
+{#        particle.style.animationDuration = (Math.random() * 10 + 15) + 's';#}
+{#        document.querySelector('.particles').appendChild(particle);#}
+{##}
+{#        setTimeout(() => {#}
+{#            particle.remove();#}
+{#        }, 25000);#}
+{#    }#}
+{##}
+{#    // Créer des particules périodiquement#}
+{#    setInterval(createParticle, 3000);#}
+{#});#}
+{#</script>#}
+{##}
+{#{% endblock %}#}
+
+
+
+{##}
+{#{% extends "profiles/base.html" %}#}
+{#{% load static %}#}
+{##}
+{#{% block content %}#}
+{#<style>#}
+{#  .bubble-container {#}
+{#    background: none;#}
+{#    border: none;#}
+{#    padding: 0;#}
+{#  }#}
+{#  .bubbles {#}
+{#    display: flex;#}
+{#    flex-wrap: wrap;#}
+{#    gap: 30px;#}
+{#    justify-content: center;#}
+{#  }#}
+{#  .bubble-group {#}
+{#    position: relative;#}
+{#    width: 140px;#}
+{#    height: 140px;#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    text-align: center;#}
+{#    color: white;#}
+{#    font-weight: bold;#}
+{#  }#}
+{#  .bubble-group svg {#}
+{#    position: absolute;#}
+{#    top: 0;#}
+{#    left: 0;#}
+{#    width: 140px;#}
+{#    height: 140px;#}
+{#    transform: rotate(-90deg);#}
+{#  }#}
+{#  .bubble-group text {#}
+{#    font-size: 12px;#}
+{#    fill: white;#}
+{#    font-weight: bold;#}
+{#  }#}
+{#  .sub-bubble {#}
+{#    border-radius: 50%;#}
+{#    display: flex;#}
+{#    justify-content: center;#}
+{#    align-items: center;#}
+{#    background-color: rgba(255, 255, 255, 0.25);#}
+{#    color: white;#}
+{#    font-size: 11px;#}
+{#    padding: 5px;#}
+{#    text-align: center;#}
+{#    box-shadow: 0 2px 5px rgba(0,0,0,0.1);#}
+{#  }#}
+{#  .sub-bubble.small { width: 50px; height: 50px; }#}
+{#  .sub-bubble.medium { width: 70px; height: 70px; }#}
+{##}
+{#  /* Couleurs bulles */#}
+{#  .pink    { background-color: #F48FB1; }#}
+{#  .purple  { background-color: #AB47BC; }#}
+{#  .orange  { background-color: #FFA726; }#}
+{#  .red     { background-color: #EF5350; }#}
+{#  .grey    { background-color: #757575; }#}
+{#  .violet  { background-color: #CE93D8; }#}
+{#  .rose    { background-color: #EC407A; }#}
+{#</style>#}
+{##}
+{#<div class="container py-5">#}
+{##}
+{#  <!-- Strategic Collaboration (avatars + score) -->#}
+{#  <div class="row mb-4">#}
+{#    <div class="col-12">#}
+{#      <div class="card shadow-sm" style="border:2px solid #FF8800; border-radius:1rem;">#}
+{#        <div class="card-body d-flex align-items-center p-4">#}
+{##}
+{#          <!-- Avatars superposés -->#}
+{#          <div class="position-relative me-4" style="width:80px;height:80px;">#}
+{#            {% if matched_avatar_url %}#}
+{#              <img src="{{ matched_avatar_url }}" alt="Matched avatar"#}
+{#                   class="rounded-circle position-absolute top-0 start-50 translate-middle"#}
+{#                   style="width:80px;height:80px;border:2px solid #fff;object-fit:cover;">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}" #}
+{#                   class="rounded-circle position-absolute top-0 start-50 translate-middle"#}
+{#                   style="width:80px;height:80px;border:2px solid #fff;object-fit:cover;">#}
+{#            {% endif %}#}
+{#            {% if seeker_avatar_url %}#}
+{#              <img src="{{ seeker_avatar_url }}" alt="Seeker avatar"#}
+{#                   class="rounded-circle"#}
+{#                   style="width:80px;height:80px;object-fit:cover;">#}
+{#            {% else %}#}
+{#              <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}"#}
+{#                   class="rounded-circle"#}
+{#                   style="width:80px;height:80px;object-fit:cover;">#}
+{#            {% endif %}#}
+{#            <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center justify-content-center text-white rounded-circle"#}
+{#                 style="width:60px;height:60px;background:#A259FF;font-weight:600;">#}
+{#              {{ match.score|floatformat:0 }}%#}
+{#            </div>#}
+{#          </div>#}
+{##}
+{#          <!-- Titre et résumé -->#}
+{#          <div>#}
+{#            <h4 class="mb-1" style="color:#4F1481;font-weight:700;">Strategic Collaboration</h4>#}
+{#            <p class="mb-0">#}
+{#              {{ match.summary_text|default:"These profiles demonstrate strong synergy and complementary experience." }}#}
+{#            </p>#}
+{#          </div>#}
+{##}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#  <!-- Contenu principal -->#}
+{#  <div class="row g-4">#}
+{#    <!-- Colonne gauche -->#}
+{#    <div class="col-lg-6">#}
+{##}
+{#      <!-- Profil & About -->#}
+{#      <div class="card shadow-sm mb-4" style="border:2px solid #7F3F98;border-radius:1rem;">#}
+{#        <div class="card-body">#}
+{#          <div class="row align-items-center">#}
+{#            <div class="col-auto text-center">#}
+{#               Toujours afficher l'avatar de la personne matchée #}
+{#              {% if matched_avatar_url %}#}
+{#                <img src="{{ matched_avatar_url }}" class="rounded-circle mb-2"#}
+{#                     style="width:80px;height:80px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% else %}#}
+{#                <img src="https://ui-avatars.com/api/?name={{ match.profile.name|urlencode }}" #}
+{#                     class="rounded-circle mb-2"#}
+{#                     style="width:80px;height:80px;object-fit:cover;"#}
+{#                     alt="Photo de {{ match.profile.name }}">#}
+{#              {% endif %}#}
+{##}
+{#              <h6 class="mb-0">{{ match.profile.name }}</h6>#}
+{#              <p class="small text-muted">{{ match.profile.headline|default:"" }}</p>#}
+{#              <a href="{{ match.profile.profile_url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">Voir le profil</a>#}
+{#            </div>#}
+{#            <div class="col">#}
+{#              <h6 class="text-muted fw-bold">About:</h6>#}
+{#              <p class="small mb-3">{{ match.profile.about|default:"Non renseigné." }}</p>#}
+{#              <div class="d-flex gap-2">#}
+{#                <a href="#" class="btn btn-sm" style="background:#A259FF;color:#fff;">Message</a>#}
+{#                <a href="#" class="btn btn-sm btn-outline-secondary">Suivi</a>#}
+{#                <a href="#" class="btn btn-sm btn-outline-secondary">Plus</a>#}
+{#              </div>#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Alignment Chart -->#}
+{#      <div class="card shadow-sm" style="border:2px solid #7F3F98;border-radius:1rem;">#}
+{#        <div class="card-body">#}
+{#          <h6 class="fw-bold text-purple mb-3">Alignment Score – {{ user.get_full_name }} & {{ match.profile.name }}</h6>#}
+{#          <img src="{{ bar_chart_url }}" alt="Alignment Chart" class="img-fluid" style="border-radius:0.75rem;">#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Colonne droite : bulles -->#}
+{#    <div class="col-lg-6">#}
+{#      <div class="card shadow-sm h-100" style="border:2px solid #7F3F98;border-radius:1rem;">#}
+{#        <div class="card-body">#}
+{#          <h6 class="fw-bold text-purple mb-3">Synergie par domaine</h6>#}
+{#          <div class="bubble-container">#}
+{#            <div class="bubbles">#}
+{#              {% for grp in bubble_groups %}#}
+{#                <div class="bubble-group {{ grp.cls }}">#}
+{#                  <svg viewBox="0 0 140 140">#}
+{#                    <defs>#}
+{#                      <path id="curve-{{ forloop.counter }}" d="M 20,70 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"></path>#}
+{#                    </defs>#}
+{#                    <text>#}
+{#                      <textPath xlink:href="#curve-{{ forloop.counter }}" startOffset="40%">#}
+{#                        ● {{ grp.group }}#}
+{#                      </textPath>#}
+{#                    </text>#}
+{#                  </svg>#}
+{#                  {% if grp.subs %}#}
+{#                    {% for sub in grp.subs %}#}
+{#                      <div class="sub-bubble small" style="left:{{ sub.left }}px; top:{{ sub.top }}px;">{{ sub.label }}</div>#}
+{#                    {% endfor %}#}
+{#                  {% else %}#}
+{#                    <div class="sub-bubble medium">{{ grp.main }}</div>#}
+{#                  {% endif %}#}
+{#                </div>#}
+{#              {% endfor %}#}
+{#            </div>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{#</div>#}
+{#{% endblock %}#}

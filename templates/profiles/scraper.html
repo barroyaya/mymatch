@@ -1,0 +1,30 @@
+{% extends 'profiles/base.html' %}
+
+{% block title %}Scraper LinkedIn{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h2 class="mb-0">Scraper de Profil LinkedIn</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="profile_url" class="form-label">URL du Profil LinkedIn</label>
+                <input type="url" class="form-control form-control-lg" id="profile_url" 
+                       name="profile_url" placeholder="https://www.linkedin.com/in/nom-utilisateur/" required>
+                <div class="invalid-feedback">
+                    Veuillez entrer une URL valide.
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="bi bi-cloud-download"></i> Scraper le Profil
+            </button>
+        </form>
+    </div>
+    <div class="card-footer text-muted">
+        <small>En soumettant ce formulaire, vous acceptez de respecter les conditions d'utilisation de LinkedIn.</small>
+    </div>
+</div>
+{% endblock %}

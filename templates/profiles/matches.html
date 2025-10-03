@@ -1,0 +1,51 @@
+{% extends 'profiles/base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Your Matches</h1>
+    <p class="lead mb-4">For your need: <strong>{{ need.get_need_type_display }}</strong> - {{ need.description }}</p>
+    
+    {% if matches %}
+    <div class="row">
+        {% for match in matches %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h4 class="card-title">{{ match.profile.name }}</h4>
+                            <h6 class="card-subtitle text-muted">{{ match.profile.headline }}</h6>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ match.score|floatformat:0 }}% match</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Why this match?</h6>
+                        <ul>
+                            {% for reason in match.match_reasons %}
+                            <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{{ match.profile.profile_url }}" target="_blank" class="btn btn-outline-primary">
+                            View LinkedIn Profile
+                        </a>
+                        <div class="btn-group">
+                            <button class="btn btn-success btn-sm">Accept</button>
+                            <button class="btn btn-danger btn-sm">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        No matches found yet. Try adjusting your criteria.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

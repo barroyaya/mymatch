@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GhostTextManager">
+    <option name="inputs">
+      <map>
+        <entry key="continu">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1759483766037" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="on a cette erreur :[03/Oct/2025 10:12:05] &quot;GET /linkedin-login/ HTTP/1.1&quot; 302 0&#10;Erreur scraping LinkedIn: no such column: profiles_linkedinprofile.avatar_url&#10;[03/Oct/2025 10:12:05] &quot;GET /linkedin-callback/ HTTP/1.1&quot; 302 0">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1759482856249" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

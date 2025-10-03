@@ -1,0 +1,47 @@
+{% extends 'profiles/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <!-- Colonne gauche : discours + formulaire de besoin -->
+    <div class="col-md-7">
+      <h1>Go beyond complementarity, seek real alignment.</h1>
+      <p class="lead">
+        Align guides you to uncover what matters most, and find the people who truly align with it.
+      </p>
+
+      <form method="post" action="{% url 'linkedin_callback' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">What exactly are you looking for?</label>
+          <textarea name="description" class="form-control" rows="4"
+                    placeholder="A co-founder? A project partner?…">{{ request.POST.description }}</textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Industry (optional)</label>
+          <input name="industry" type="text" class="form-control"
+                 placeholder="e.g. FinTech, HealthTech…" value="{{ request.POST.industry }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Skills needed (comma-separated)</label>
+          <input name="skills" type="text" class="form-control"
+                 placeholder="Machine Learning, Django, Python…" value="{{ request.POST.skills }}">
+        </div>
+
+        <p>Then connect with LinkedIn to fetch your profile and see your matches:</p>
+        <button type="submit" class="btn btn-primary">
+          <img src="{% static 'img/linkedin-icon.png' %}" height="24" alt="LinkedIn"/> 
+          Log in with LinkedIn
+        </button>
+      </form>
+    </div>
+
+    <!-- Colonne droite : visuel -->
+    <div class="col-md-5 text-center">
+      <img src="{% static 'img/illustration_matching.svg' %}" class="img-fluid" alt="Matching illustration">
+    </div>
+  </div>
+</div>
+{% endblock %}

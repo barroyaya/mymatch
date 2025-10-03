@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyMatch - {% block title %}{% endblock %}</title>
+
+  <!-- Bootstrap + Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <!-- Custom Styles -->
+  <style>
+    :root {
+      --primary-color: #f72585;
+      --secondary-color: #7209b7;
+      --light-bg: #f8f9fa;
+    }
+
+    body {
+      background-color: var(--light-bg);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background-color: white;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    .text-gradient {
+      background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-gradient" href="{% url 'express_need' %}">
+        <i class="fas fa-handshake-angle me-2"></i>MyMatch
+      </a>
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarCollapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="{% url 'express_need' %}">Accueil</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">À propos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Contact</a>
+          </li>
+        </ul>
+        {% if user.is_authenticated %}
+  <div class="d-flex ms-3 align-items-center">
+    <span class="me-2 text-muted small">Connecté en tant que <strong>{{ user.username }}</strong></span>
+    <!-- Utiliser la route logout standard -->
+    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">Déconnexion</a>
+  </div>
+{% else %}
+  <div class="d-flex ms-3 gap-2">
+    <!-- Utiliser la route login standard -->
+    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Connexion</a>
+    <a href="{% url 'signup' %}" class="btn btn-gradient btn-sm">Inscription</a>
+  </div>
+{% endif %}
+
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-5 pt-5">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-3">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+{#<!DOCTYPE html>#}
+{#<html lang="fr">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>MyMatch - {% block title %}{% endblock %}</title>#}
+{#    <!-- Bootstrap CSS -->#}
+{#    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#    <!-- Font Awesome -->#}
+{#    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">#}
+{#    <style>#}
+{#        :root {#}
+{#            --primary-color: #4361ee;#}
+{#            --secondary-color: #3a0ca3;#}
+{#            --accent-color: #f72585;#}
+{#        }#}
+{#        #}
+{#        body {#}
+{#            padding-top: 70px;#}
+{#            background-color: #f8f9fa;#}
+{#            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;#}
+{#        }#}
+{#        #}
+{#        .navbar {#}
+{#            box-shadow: 0 2px 10px rgba(0,0,0,0.1);#}
+{#        }#}
+{#        #}
+{#        .btn-gradient {#}
+{#            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));#}
+{#            color: white;#}
+{#            border: none;#}
+{#            transition: all 0.3s ease;#}
+{#        }#}
+{#        #}
+{#        .btn-gradient:hover {#}
+{#            transform: translateY(-2px);#}
+{#            box-shadow: 0 4px 8px rgba(0,0,0,0.1);#}
+{#        }#}
+{#        #}
+{#        .form-control:focus, .form-select:focus {#}
+{#            border-color: var(--primary-color);#}
+{#            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{#    <nav class="navbar navbar-expand-md navbar-light bg-white fixed-top">#}
+{#        <div class="container">#}
+{#            <a class="navbar-brand fw-bold text-primary" href="{% url 'express_need' %}">#}
+{#                <i class="fas fa-people-arrows me-2"></i>MyMatch#}
+{#            </a>#}
+{##}
+{#            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">#}
+{#                <span class="navbar-toggler-icon"></span>#}
+{#            </button>#}
+{#            #}
+{#            <div class="collapse navbar-collapse" id="navbarCollapse">#}
+{#                <ul class="navbar-nav me-auto">#}
+{#                    <li class="nav-item">#}
+{#                        <a class="nav-link active" href="{% url 'express_need' %}">Home</a>#}
+{#                    </li>#}
+{#                </ul>#}
+{#                #}
+{#                {% if user.is_authenticated %}#}
+{#                <div class="d-flex align-items-center">#}
+{#                    <span class="navbar-text me-3 text-muted">Connecté en tant que <strong>{{ user.username }}</strong></span>#}
+{#                    <a href="{% url 'admin:logout' %}" class="btn btn-outline-danger">Déconnexion</a>#}
+{#                </div>#}
+{#                {% else %}#}
+{#                <div class="d-flex gap-2">#}
+{#                    <a href="{% url 'admin:login' %}" class="btn btn-outline-primary">Connexion</a>#}
+{#                    <a href="#" class="btn btn-gradient">Inscription</a>#}
+{#                </div>#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#    </nav>#}
+{##}
+{#    <main class="container my-5">#}
+{#        {% if messages %}#}
+{#        <div class="mt-4">#}
+{#            {% for message in messages %}#}
+{#            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">#}
+{#                {{ message }}#}
+{#                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% endif %}#}
+{##}
+{#        {% block content %}{% endblock %}#}
+{#    </main>#}
+{##}
+{#    <!-- Bootstrap JS -->#}
+{#    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#</html>#}
+
+
+
+{#<!DOCTYPE html>#}
+{#<html lang="fr">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>MyMatch - {% block title %}{% endblock %}</title>#}
+{#    <!-- Bootstrap CSS -->#}
+{#    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#    <style>#}
+{#        body {#}
+{#            padding-top: 2rem;#}
+{#            background-color: #f8f9fa;#}
+{#        }#}
+{#        .container {#}
+{#            max-width: 960px;#}
+{#        }#}
+{#        .navbar-brand {#}
+{#            font-weight: bold;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{#    <nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">#}
+{#        <div class="container">#}
+{#            <a class="navbar-brand" href="{% url 'express_need' %}">Home</a>#}
+{##}
+{#            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">#}
+{#                <span class="navbar-toggler-icon"></span>#}
+{#            </button>#}
+{#            <div class="collapse navbar-collapse" id="navbarCollapse">#}
+{#                <ul class="navbar-nav me-auto">#}
+{#                    <li class="nav-item">#}
+{#                        <a class="navbar-brand" href="{% url 'express_need' %}">Home</a>#}
+{##}
+{#                    </li>#}
+{#                </ul>#}
+{#                {% if user.is_authenticated %}#}
+{#                <span class="navbar-text me-2">Connecté en tant que {{ user.username }}</span>#}
+{#                <a href="{% url 'admin:logout' %}" class="btn btn-outline-light">Déconnexion</a>#}
+{#                {% else %}#}
+{#                <a href="{% url 'admin:login' %}" class="btn btn-outline-light">Connexion</a>#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#    </nav>#}
+{##}
+{#    <main class="container">#}
+{#        {% if messages %}#}
+{#        <div class="mt-3">#}
+{#            {% for message in messages %}#}
+{#            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">#}
+{#                {{ message }}#}
+{#                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% endif %}#}
+{##}
+{#        {% block content %}{% endblock %}#}
+{#    </main>#}
+{##}
+{#    <!-- Bootstrap JS -->#}
+{#    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#</html>#}
